@@ -1,4 +1,6 @@
 import React, { useState, useMemo } from 'react';
+import { Search } from 'lucide-react';
+
 import { PropertyCard } from '../components/PropertyCard/PropertyCard';
 import { SearchFilters } from '../components/SearchFilters/SearchFilters';
 import { mockProperties } from '../data/mockData';

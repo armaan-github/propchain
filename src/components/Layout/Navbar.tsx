@@ -1,16 +1,22 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Home, Search, Heart, User, Wallet } from 'lucide-react';
+import { useWallet } from '../../context/WalletContext';
+import { WalletConnectModal } from '../Wallet/WalletConnectModal';
 
-interface NavbarProps {
-  onConnectWallet: () => void;
-  walletConnected: boolean;
-}
+interface NavbarProps {}
 
-export const Navbar: React.FC<NavbarProps> = ({ onConnectWallet, walletConnected }) => {
+export const Navbar: React.FC<NavbarProps> = () => {
   const location = useLocation();
+  const { walletConnected, walletAddress, openModal, isModalOpen, closeModal } = useWallet();
 
   const isActive = (path: string) => location.pathname === path;
+  
+  // Function to truncate wallet address for display
+  const truncateAddress = (address: string) => {
+    if (!address) return '';
+    return `${address.slice(0, 6)}...${address.slice(-4)}`;
+  };
 
   return (
     <nav className="bg-white/90 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50 transition-all duration-300">
@@ -72,7 +78,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onConnectWallet, walletConnected
 
           <div className="flex items-center space-x-4">
             <button
-              onClick={onConnectWallet}
+              onClick={openModal}
               className={`flex items-center space-x-2 px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
                 walletConnected
                   ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200'
@@ -81,9 +87,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onConnectWallet, walletConnected
             >
               <Wallet className="w-4 h-4" />
               <span className="hidden sm:block">
-                {walletConnected ? 'Wallet Connected' : 'Connect Wallet'}
+                {walletConnected ? truncateAddress(walletAddress || '') : 'Connect Wallet'}
               </span>
             </button>
+            
+            {/* Wallet Connection Modal */}
+            <WalletConnectModal isOpen={isModalOpen} onClose={closeModal} />
           </div>
         </div>
       </div>
